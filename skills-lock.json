@@ -42,6 +42,14 @@
       "source": "toy-crane/skills",
       "sourceType": "github"
     },
+    "claude-api": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "18c413ab21bf4ad8392cef7dd53c50995d913d01a9bf3e36f226ef9f8812a609",
+      "installMode": "copy",
+      "skillPath": "skills/claude-api/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "clean-branches": {
       "computedHash": "f69f1870d484c5dd0f77b72d638424dcc2c5757e4b8a71767d8ae97101bfce28",
       "installMode": "copy",
