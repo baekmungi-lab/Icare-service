@@ -5,6 +5,8 @@ export type BookCandidate = {
   reason: string;
   /** Cover thumbnail (https), or null when none was found. */
   coverUrl?: string | null;
+  /** Chapters counted from a table of contents found on the web; null when not found. */
+  chapterCount?: number | null;
 };
 
 export type ComprehensionCheck = {

@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 
+import { parseCandidates } from "@/lib/ai/candidates";
 import { sampleCheck, SAMPLE_BOOKS } from "@/lib/ai/sample";
 import type { AiMode, BookCandidate, ComprehensionCheck } from "@/lib/ai/types";
 
@@ -85,19 +86,11 @@ export async function recommendBooks(): Promise<{ books: BookCandidate[]; mode: 
     "너는 한국 초등학생 부모를 돕는 도서 추천 도우미다. 반드시 웹 검색으로 확인한 실제 책만 추천한다.";
   const prompt = `웹 검색으로 한국에서 초등 5~6학년에게 추천되는 책(교육청·도서관·출판사 추천 목록 등)과 최근 1~2년 사이 이 나이대에서 인기 있는 신간을 찾아, 서로 다른 책 5권을 골라 줘.
 각 책마다 제목, 저자, 출판사, 부모에게 보여 줄 추천 이유 한 문장(60자 이내)을 적어.
+각 책의 목차도 웹 검색(온라인 서점 상세 페이지 등)으로 찾아 본문 챕터 수를 세어 chapters에 정수로 적어. 머리말, 작가의 말, 해설, 부록은 세지 않고, 큰 부(部) 아래에 장이 나뉘어 있으면 장을 센다. 목차를 찾지 못했으면 추측하지 말고 null로 둬.
 마지막에 아래 형식의 JSON만 출력해.
-{"books":[{"title":"","author":"","publisher":"","reason":""}]}`;
+{"books":[{"title":"","author":"","publisher":"","reason":"","chapters":null}]}`;
 
-  const parsed = extractJson(await askWithWebSearch(system, prompt)) as { books?: unknown };
-  const books = (Array.isArray(parsed.books) ? parsed.books : [])
-    .map((b: Record<string, unknown>) => ({
-      title: str(b?.title, 300),
-      author: str(b?.author, 200),
-      publisher: str(b?.publisher, 200),
-      reason: str(b?.reason, 500),
-    }))
-    .filter((b) => b.title)
-    .slice(0, 5);
+  const books = parseCandidates(extractJson(await askWithWebSearch(system, prompt)));
   if (books.length === 0) throw new Error("ai_no_books");
   return { books, mode: "claude" };
 }
