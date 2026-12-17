@@ -18,6 +18,15 @@ export async function SiteHeader() {
         <nav className="flex items-center gap-2">
           {signedIn ? (
             <>
+              <Link href="/book" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                책
+              </Link>
+              <Link href="/monthly" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                월간 집계
+              </Link>
+              <Link href="/family" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                가족
+              </Link>
               <Link href="/settings" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
                 Settings
               </Link>
