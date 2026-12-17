@@ -11,16 +11,12 @@ const MODEL = "claude-opus-5-5";
 const MAX_PAUSE_CONTINUATIONS = 3;
 
 /**
- * Sample answers stand in for Claude only during local development. A
- * production deploy without a key must not award points by guesswork.
+ * Without a key, canned sample answers stand in for Claude in every
+ * environment, so the deployed app can be tried before the key is added.
+ * Screens label these results as examples.
  */
-export function aiMode(): AiMode | "unavailable" {
-  if (process.env.ANTHROPIC_API_KEY) return "claude";
-  return process.env.NODE_ENV === "production" ? "unavailable" : "sample";
-}
-
-function requireClaude() {
-  if (aiMode() === "unavailable") throw new Error("ai_key_missing");
+export function aiMode(): AiMode {
+  return process.env.ANTHROPIC_API_KEY ? "claude" : "sample";
 }
 
 type Beta = Anthropic.Beta.Messages.BetaMessageParam;
@@ -80,7 +76,6 @@ const str = (v: unknown, max: number) =>
 
 export async function recommendBooks(): Promise<{ books: BookCandidate[]; mode: AiMode }> {
   if (aiMode() === "sample") return { books: SAMPLE_BOOKS, mode: "sample" };
-  requireClaude();
 
   const system =
     "너는 한국 초등학생 부모를 돕는 도서 추천 도우미다. 반드시 웹 검색으로 확인한 실제 책만 추천한다.";
@@ -103,7 +98,6 @@ export async function checkReflection(input: {
   body: string;
 }): Promise<ComprehensionCheck & { mode: AiMode }> {
   if (aiMode() === "sample") return { ...sampleCheck(input.body), mode: "sample" };
-  requireClaude();
 
   const system = `너는 초등 5학년 아이의 독서 소감을 읽고, 아이가 그 챕터를 대략 이해했는지 점검하는 도우미다.
 정답 채점이 아니라 대략적인 이해 점검이다. 맞춤법이나 문장 실력은 판정에 쓰지 않는다.

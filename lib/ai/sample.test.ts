@@ -7,6 +7,7 @@ describe("sample mode", () => {
     expect(SAMPLE_BOOKS).toHaveLength(5);
     for (const b of SAMPLE_BOOKS) {
       expect(b.title && b.author && b.publisher && b.reason).toBeTruthy();
+      expect(b.coverUrl).toMatch(/^https:\/\//);
     }
   });
   test("asks for a retry on a thin reflection and passes a fuller one", () => {

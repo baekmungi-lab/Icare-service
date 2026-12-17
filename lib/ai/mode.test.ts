@@ -10,14 +10,10 @@ test("uses Claude whenever a key is set", () => {
   expect(aiMode()).toBe("claude");
 });
 
-test("falls back to sample answers only outside production", () => {
+test("falls back to sample answers without a key, in production too", () => {
   vi.stubEnv("ANTHROPIC_API_KEY", "");
-  vi.stubEnv("NODE_ENV", "development");
-  expect(aiMode()).toBe("sample");
-});
-
-test("refuses to run without a key in production", () => {
-  vi.stubEnv("ANTHROPIC_API_KEY", "");
-  vi.stubEnv("NODE_ENV", "production");
-  expect(aiMode()).toBe("unavailable");
+  for (const env of ["development", "production"]) {
+    vi.stubEnv("NODE_ENV", env);
+    expect(aiMode()).toBe("sample");
+  }
 });
