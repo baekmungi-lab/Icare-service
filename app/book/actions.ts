@@ -24,7 +24,7 @@ export async function getRecommendations(): Promise<RecommendState> {
     const { books, mode } = await recommendBooks()
     // Covers are a nice-to-have: a failed lookup just leaves the placeholder.
     const withCovers = await Promise.all(
-      books.map(async (b) => ({ ...b, coverUrl: await findCover(b.title, b.author) }))
+      books.map(async (b) => ({ ...b, coverUrl: b.coverUrl ?? (await findCover(b.title, b.author)) }))
     )
     return { books: withCovers, mode, error: null }
   } catch (e) {
