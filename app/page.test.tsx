@@ -1,16 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
-import Home from "@/app/page";
+import { Landing } from "@/components/landing";
 
-test("홈 화면은 시작 안내 제목과 배포 링크를 보여준다", () => {
-  render(<Home />);
+test("signed-out home invites the family to sign up or sign in", () => {
+  render(<Landing />);
 
-  expect(
-    screen.getByRole("heading", { level: 1, name: /To get started/i })
-  ).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /Deploy Now/i })).toHaveAttribute(
-    "href",
-    expect.stringContaining("vercel.com/new")
-  );
+  expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "가족과 시작하기" })).toHaveAttribute("href", "/auth/sign-up");
+  expect(screen.getByRole("link", { name: "로그인" })).toHaveAttribute("href", "/auth/login");
 });

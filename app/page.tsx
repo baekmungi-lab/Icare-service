@@ -1,67 +1,75 @@
-import Image from "next/image";
-import { ArrowUpRightIcon, TriangleIcon } from "lucide-react";
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
 
-import { buttonVariants } from "@/components/ui/button";
+import { Landing } from '@/components/landing'
+import { buttonVariants } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { getReadingContext, loadReadingBook } from '@/lib/reading/context'
+import { computeMonthlyTally, nextChapter } from '@/lib/reading/points'
+import { createClient } from '@/lib/supabase/server'
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getClaims()
+  if (!data?.claims) return <Landing />
+
+  const ctx = await getReadingContext('/')
+  if (!ctx.role || !ctx.familyId) redirect('/family')
+  const family = ctx as typeof ctx & { familyId: string }
+
+  const [{ reading, books }, { data: reflections }] = await Promise.all([
+    loadReadingBook(family),
+    ctx.supabase.from('reflections').select('book_id, chapter, result, created_at').eq('family_id', family.familyId),
+  ])
+  const tally = computeMonthlyTally({ books, reflections: reflections ?? [], now: new Date() })
+  const passed = reading
+    ? (reflections ?? []).filter((r) => r.book_id === reading.id && r.result === 'pass').map((r) => r.chapter)
+    : []
+  const chapter = reading ? nextChapter(passed, reading.total_chapters) : null
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-6 py-24">
-      <div className="flex w-full max-w-xl flex-col gap-10">
-        <Image
-          className="h-5 w-[100px] dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col gap-4">
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance">
-            To get started, edit the{" "}
-            <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-foreground underline underline-offset-4"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-foreground underline underline-offset-4"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <a
-            className={buttonVariants({ size: "lg" })}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <TriangleIcon data-icon="inline-start" />
-            Deploy Now
-          </a>
-          <a
-            className={buttonVariants({ size: "lg", variant: "outline" })}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-            <ArrowUpRightIcon data-icon="inline-end" />
-          </a>
-        </div>
-      </div>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6 md:p-10">
+      <Card>
+        <CardHeader>
+          <CardDescription>지금 읽는 책</CardDescription>
+          <CardTitle className="text-xl font-semibold tracking-normal">
+            {reading ? reading.title : '아직 없어요'}
+          </CardTitle>
+          {reading && (
+            <CardDescription>
+              통과한 챕터 {passed.length} / {reading.total_chapters}
+            </CardDescription>
+          )}
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-3">
+          {ctx.role === 'child' && reading && chapter && (
+            <Link href="/write" className={buttonVariants()}>
+              {chapter}챕터 소감 쓰기
+            </Link>
+          )}
+          {ctx.role === 'parent' && !reading && (
+            <Link href="/book" className={buttonVariants()}>
+              추천 도서에서 책 고르기
+            </Link>
+          )}
+          <Link href="/book" className={buttonVariants({ variant: 'outline' })}>
+            {ctx.role === 'parent' ? '아이의 소감 읽기' : '내 소감 보기'}
+          </Link>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardDescription>이번 달 포인트 · 누적 포인트</CardDescription>
+          <CardTitle className="text-xl font-semibold tracking-normal" data-testid="home-points">
+            {tally.monthPoints}점 · {tally.totalPoints}점
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Link href="/monthly" className={buttonVariants({ variant: 'outline' })}>
+            월간 집계 보기
+          </Link>
+        </CardContent>
+      </Card>
     </main>
-  );
+  )
 }
