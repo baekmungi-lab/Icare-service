@@ -3,7 +3,7 @@
 import { refresh } from 'next/cache'
 
 import { recommendBooks } from '@/lib/ai/reading-ai'
-import { findCover } from '@/lib/books/cover'
+import { acceptCoverUrl, findCover } from '@/lib/books/cover'
 import type { AiMode, BookCandidate } from '@/lib/ai/types'
 import { getReadingContext } from '@/lib/reading/context'
 import { friendlyError } from '@/lib/reading/errors'
@@ -57,6 +57,8 @@ export async function chooseBook(_prev: ChooseState, formData: FormData): Promis
     reason: field('reason', 500) || null,
     total_chapters: total,
     chosen_by: ctx.userId,
+    // A missing or foreign cover URL just leaves the placeholder.
+    cover_url: acceptCoverUrl(formData.get('cover_url')),
   })
   if (error) {
     // books_one_reading_title_per_family: this title is already being read.

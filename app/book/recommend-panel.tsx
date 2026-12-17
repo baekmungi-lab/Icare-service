@@ -73,6 +73,7 @@ function CandidateCard({ book, sample }: { book: BookCandidate; sample: boolean 
             <input type="hidden" name="author" value={book.author} />
             <input type="hidden" name="publisher" value={book.publisher} />
             <input type="hidden" name="reason" value={book.reason} />
+            <input type="hidden" name="cover_url" value={book.coverUrl ?? ''} />
             <div className="grid gap-2">
               <Label htmlFor={inputId}>총 챕터 수</Label>
               <Input

@@ -1,8 +1,10 @@
 import Link from 'next/link'
 
 import { WriteForm } from '@/app/write/write-form'
+import { BookCover } from '@/components/book-cover'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { coverForBook } from '@/lib/books/cover'
 import { loadBooks, loadPassedChapters, pickBook, requireFamily } from '@/lib/reading/context'
 import { nextChapter } from '@/lib/reading/points'
 
@@ -46,19 +48,21 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
   // With one book there is nothing to choose; with several, the child picks.
   const book = pickBook(reading, requested, reading.length === 1 ? reading[0] : null)
   if (!book) {
+    const covers = await Promise.all(reading.map(coverForBook))
     return (
       <Shell title="소감 쓰기" description="어떤 책의 소감을 쓸까요?">
         <ul className="grid gap-2" aria-label="소감을 쓸 책">
-          {reading.map((b) => {
+          {reading.map((b, i) => {
             const chapter = nextChapter(passedByBook[b.id] ?? [], b.total_chapters)
             return (
               <li key={b.id}>
                 <Link
                   href={`/write?book=${b.id}`}
-                  className={buttonVariants({ variant: 'outline', className: 'h-auto w-full justify-between py-3' })}
+                  className="flex items-center gap-3 rounded-2xl border p-3 transition-colors hover:bg-muted"
                 >
-                  <span className="truncate">{b.title}</span>
-                  <span className="text-muted-foreground">{chapter}챕터 쓸 차례</span>
+                  <BookCover src={covers[i]} title={b.title} className="w-12" />
+                  <span className="min-w-0 flex-1 truncate font-medium">{b.title}</span>
+                  <span className="shrink-0 text-sm text-muted-foreground">{chapter}챕터 쓸 차례</span>
                 </Link>
               </li>
             )
@@ -69,9 +73,11 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
   }
 
   const chapter = nextChapter(passedByBook[book.id] ?? [], book.total_chapters)
+  const cover = await coverForBook(book)
 
   return (
     <Shell
+      cover={<BookCover src={cover} title={book.title} className="w-16" />}
       title={book.title}
       description={[book.author, book.publisher, `전체 ${book.total_chapters}챕터`].filter(Boolean).join(' · ')}
     >
@@ -90,13 +96,26 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
   )
 }
 
-function Shell({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+function Shell({
+  cover,
+  title,
+  description,
+  children,
+}: {
+  cover?: React.ReactNode
+  title: string
+  description: string
+  children: React.ReactNode
+}) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col p-6 md:p-10">
       <Card>
-        <CardHeader>
-          <CardTitle className="text-xl font-semibold tracking-normal">{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+        <CardHeader className="flex items-center gap-4">
+          {cover}
+          <div className="grid min-w-0 gap-1">
+            <CardTitle className="text-xl font-semibold tracking-normal">{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">{children}</CardContent>
       </Card>

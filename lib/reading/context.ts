@@ -53,7 +53,7 @@ export function displayLabel(p: { display_name: string | null; email: string | n
 export async function loadBooks(ctx: ReadingContext & { familyId: string }) {
   const { data, error } = await ctx.supabase
     .from("books")
-    .select("id, title, author, publisher, reason, total_chapters, status, created_at, completed_at")
+    .select("id, title, author, publisher, reason, total_chapters, status, created_at, completed_at, cover_url")
     .eq("family_id", ctx.familyId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Could not load books: ${error.message}`);

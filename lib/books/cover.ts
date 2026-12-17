@@ -2,7 +2,28 @@
 // KAKAO_REST_API_KEY, which must never reach the browser.
 // See docs/decisions/ai-provider.md.
 
+import { SAMPLE_BOOKS } from "@/lib/ai/sample";
+
 type KakaoDoc = { title: string; authors: string[]; thumbnail: string };
+
+const KAKAO_THUMBNAIL_HOST = "https://search1.kakaocdn.net/";
+
+/** A cover URL sent back from the browser, kept only when it is a Kakao thumbnail. */
+export function acceptCoverUrl(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const url = v.trim();
+  return url.length <= 1000 && url.startsWith(KAKAO_THUMBNAIL_HOST) ? url : null;
+}
+
+/**
+ * Cover for a chosen book. Books chosen before covers were stored have none,
+ * so try the fixed sample covers and then a Kakao lookup for those.
+ */
+export async function coverForBook(book: { cover_url: string | null; title: string; author: string | null }) {
+  if (book.cover_url) return book.cover_url;
+  const sample = SAMPLE_BOOKS.find((s) => s.title === book.title && s.author === book.author);
+  return sample?.coverUrl ?? (await findCover(book.title, book.author));
+}
 
 const normalize = (s: string) => s.replace(/[\s.·]/g, "").toLowerCase();
 

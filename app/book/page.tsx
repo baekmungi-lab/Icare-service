@@ -1,10 +1,12 @@
 import Link from 'next/link'
 
 import { RecommendPanel } from '@/app/book/recommend-panel'
+import { BookCover } from '@/components/book-cover'
 import { ReflectionHistory } from '@/components/reflection-history'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
+import { coverForBook } from '@/lib/books/cover'
 import { type FamilyBook, loadBooks, loadPassedChapters, pickBook, requireFamily, type Role } from '@/lib/reading/context'
 import { nextChapter } from '@/lib/reading/points'
 import { loadReflections } from '@/lib/reading/reflections'
@@ -20,7 +22,10 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     loadPassedChapters(ctx),
   ])
   const selected = pickBook(books, requested, reading[0] ?? completed[0] ?? null)
-  const rows = selected ? await loadReflections(ctx, selected.id) : []
+  const [rows, covers] = await Promise.all([
+    selected ? loadReflections(ctx, selected.id) : Promise.resolve([]),
+    Promise.all(reading.map(coverForBook)),
+  ])
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6 md:p-10">
@@ -28,10 +33,11 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         <h2 className="text-lg font-semibold">읽는 책</h2>
         {reading.length > 0 ? (
           <ul className="grid gap-3" aria-label="읽는 책">
-            {reading.map((book) => (
+            {reading.map((book, i) => (
               <li key={book.id}>
                 <BookSummary
                   book={book}
+                  cover={covers[i]}
                   passed={passedByBook[book.id] ?? []}
                   role={ctx.role}
                   selected={book.id === selected?.id}
@@ -87,11 +93,13 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
 
 function BookSummary({
   book,
+  cover,
   passed,
   role,
   selected,
 }: {
   book: FamilyBook
+  cover: string | null
   passed: number[]
   role: Role
   selected: boolean
@@ -99,25 +107,26 @@ function BookSummary({
   const chapter = nextChapter(passed, book.total_chapters)
   return (
     <Card size="sm" aria-current={selected ? 'true' : undefined} className={selected ? 'ring-2 ring-primary' : undefined}>
-      <CardHeader>
-        <CardTitle className="font-semibold tracking-normal">{book.title}</CardTitle>
-        <CardDescription>{[book.author, book.publisher].filter(Boolean).join(' · ')}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-wrap items-center gap-3">
-        <p className="text-sm" data-testid="book-progress">
-          통과한 챕터 {passed.length} / {book.total_chapters}
-        </p>
-        <div className="ml-auto flex flex-wrap gap-2">
-          {role === 'child' && chapter && (
-            <Link href={`/write?book=${book.id}`} className={buttonVariants({ size: 'sm' })}>
-              {chapter}챕터 소감 쓰기
-            </Link>
-          )}
-          {!selected && (
-            <Link href={`/book?book=${book.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
-              소감 보기
-            </Link>
-          )}
+      <CardContent className="flex gap-4">
+        <BookCover src={cover} title={book.title} />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <CardTitle className="font-semibold tracking-normal">{book.title}</CardTitle>
+          <CardDescription>{[book.author, book.publisher].filter(Boolean).join(' · ')}</CardDescription>
+          <p className="text-sm" data-testid="book-progress">
+            통과한 챕터 {passed.length} / {book.total_chapters}
+          </p>
+          <div className="mt-auto flex flex-wrap gap-2">
+            {role === 'child' && chapter && (
+              <Link href={`/write?book=${book.id}`} className={buttonVariants({ size: 'sm' })}>
+                {chapter}챕터 소감 쓰기
+              </Link>
+            )}
+            {!selected && (
+              <Link href={`/book?book=${book.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
+                소감 보기
+              </Link>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>
