@@ -13,5 +13,5 @@ export type ComprehensionCheck = {
   summary: string;
 };
 
-/** `sample` means no ANTHROPIC_API_KEY was set and a canned answer was used. */
+/** `sample`: no ANTHROPIC_API_KEY in development, so a canned answer was used. */
 export type AiMode = "claude" | "sample";
