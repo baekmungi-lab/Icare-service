@@ -59,7 +59,7 @@ export async function chooseBook(_prev: ChooseState, formData: FormData): Promis
     chosen_by: ctx.userId,
   })
   if (error) {
-    // books_one_reading_per_family: a book is already being read.
+    // books_one_reading_title_per_family: this title is already being read.
     if (error.code === '23505') return { error: friendlyError('already_reading') }
     return { error: friendlyError(error.message) }
   }

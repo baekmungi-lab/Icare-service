@@ -10,7 +10,7 @@ const MESSAGES: Record<string, string> = {
   book_not_found: "읽는 책을 찾지 못했어요.",
   book_not_reading: "이 책은 이미 다 읽었어요.",
   wrong_chapter: "지금 쓸 챕터가 아니에요. 화면을 새로고침해 주세요.",
-  already_reading: "지금 읽는 책을 다 읽은 뒤에 새 책을 고를 수 있어요.",
+  already_reading: "이미 읽고 있는 책이에요.",
   already_passed: "이 챕터는 이미 통과했어요.",
 };
 
