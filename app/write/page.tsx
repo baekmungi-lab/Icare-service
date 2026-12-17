@@ -45,7 +45,7 @@ export default async function WritePage() {
   return (
     <Shell
       title={reading.title}
-      description={`${[reading.author, reading.publisher].filter(Boolean).join(' · ')} · 전체 ${reading.total_chapters}챕터`}
+      description={[reading.author, reading.publisher, `전체 ${reading.total_chapters}챕터`].filter(Boolean).join(' · ')}
     >
       <WriteForm chapter={chapter} />
       <Link href="/book" className="text-sm underline underline-offset-4">
