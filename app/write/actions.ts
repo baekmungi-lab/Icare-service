@@ -4,7 +4,7 @@ import { refresh } from 'next/cache'
 
 import { checkReflection } from '@/lib/ai/reading-ai'
 import type { AiMode } from '@/lib/ai/types'
-import { getReadingContext, loadReadingBook } from '@/lib/reading/context'
+import { getReadingContext, loadBooks } from '@/lib/reading/context'
 import { friendlyError } from '@/lib/reading/errors'
 import { CHAPTER_POINTS, COMPLETION_POINTS, nextChapter } from '@/lib/reading/points'
 import { validateReflectionBody } from '@/lib/reading/validation'
@@ -34,8 +34,13 @@ export async function submitReflection(_prev: WriteState, formData: FormData): P
   const invalid = validateReflectionBody(body)
   if (invalid) return keep(invalid)
 
-  const { reading } = await loadReadingBook(ctx as typeof ctx & { familyId: string })
-  if (!reading) return keep('지금 읽는 책이 없어요.')
+  // The child picks the book; it must be one of this family's books still being read.
+  const bookId = formData.get('book_id')
+  const { reading: readingBooks, completed: finishedBooks } = await loadBooks(ctx as typeof ctx & { familyId: string })
+  const reading = readingBooks.find((b) => b.id === bookId)
+  if (!reading) {
+    return keep(friendlyError(finishedBooks.some((b) => b.id === bookId) ? 'book_not_reading' : 'book_not_found'))
+  }
 
   const { data: passes, error: passError } = await ctx.supabase
     .from('reflections')

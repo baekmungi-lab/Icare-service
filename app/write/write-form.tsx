@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 
 const initial: WriteState = { error: null, body: '', outcome: null }
 
-export function WriteForm({ chapter }: { chapter: number | null }) {
+export function WriteForm({ bookId, chapter }: { bookId: string | null; chapter: number | null }) {
   const [state, action, pending] = useActionState(submitReflection, initial)
   const outcome = state.outcome
 
@@ -32,8 +32,9 @@ export function WriteForm({ chapter }: { chapter: number | null }) {
         </Alert>
       )}
 
-      {chapter !== null && (
+      {bookId && chapter !== null && (
         <form action={action} className="flex flex-col gap-3">
+          <input type="hidden" name="book_id" value={bookId} />
           <input type="hidden" name="chapter" value={chapter} />
           <Label htmlFor="body">{chapter}챕터를 읽고 이해한 내용과 느낀 점을 써 주세요</Label>
           <Textarea
