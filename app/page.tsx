@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { BookCover } from '@/components/book-cover'
 import { Landing } from '@/components/landing'
+import { coverForBook } from '@/lib/books/cover'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { getReadingContext, loadBooks } from '@/lib/reading/context'
@@ -21,6 +23,7 @@ export default async function Home() {
     loadBooks(family),
     ctx.supabase.from('reflections').select('book_id, chapter, result, created_at').eq('family_id', family.familyId),
   ])
+  const covers = await Promise.all(reading.map(coverForBook))
   const tally = computeMonthlyTally({ books, reflections: reflections ?? [], now: new Date() })
   const passedFor = (bookId: string) =>
     (reflections ?? []).filter((r) => r.book_id === bookId && r.result === 'pass').map((r) => r.chapter)
@@ -37,11 +40,12 @@ export default async function Home() {
         <CardContent className="flex flex-col gap-4">
           {reading.length > 0 && (
             <ul className="grid gap-3" aria-label="지금 읽는 책">
-              {reading.map((book) => {
+              {reading.map((book, i) => {
                 const passed = passedFor(book.id)
                 const chapter = nextChapter(passed, book.total_chapters)
                 return (
                   <li key={book.id} className="flex flex-wrap items-center gap-3">
+                    <BookCover src={covers[i]} title={book.title} className="w-12" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{book.title}</p>
                       <p className="text-sm text-muted-foreground">
