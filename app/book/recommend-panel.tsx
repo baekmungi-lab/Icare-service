@@ -1,12 +1,13 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useId } from 'react'
 
 import { chooseBook, getRecommendations, type RecommendState } from '@/app/book/actions'
 import type { BookCandidate } from '@/lib/ai/types'
+import { BookCover } from '@/components/book-cover'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -49,35 +50,36 @@ export function RecommendPanel() {
 
 function CandidateCard({ book }: { book: BookCandidate }) {
   const [state, action, pending] = useActionState(chooseBook, { error: null })
-  const inputId = `chapters-${book.title}`
+  const inputId = useId()
   return (
     <Card size="sm">
-      <CardHeader>
-        <CardTitle className="text-base font-medium tracking-normal">{book.title}</CardTitle>
-        <CardDescription>
-          {[book.author, book.publisher].filter(Boolean).join(' · ')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <p className="text-sm">{book.reason}</p>
-        <form action={action} className="flex flex-wrap items-end gap-3">
-          <input type="hidden" name="title" value={book.title} />
-          <input type="hidden" name="author" value={book.author} />
-          <input type="hidden" name="publisher" value={book.publisher} />
-          <input type="hidden" name="reason" value={book.reason} />
-          <div className="grid gap-2">
-            <Label htmlFor={inputId}>총 챕터 수</Label>
-            <Input id={inputId} name="total_chapters" type="number" min={1} max={200} required className="w-28" />
+      <CardContent className="flex gap-4">
+        <BookCover src={book.coverUrl} title={book.title} />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="grid gap-1">
+            <h3 className="font-medium">{book.title}</h3>
+            <p className="text-sm text-muted-foreground">{[book.author, book.publisher].filter(Boolean).join(' · ')}</p>
           </div>
-          <Button type="submit" variant="outline" disabled={pending}>
-            {pending ? '정하는 중…' : '이 책으로 정하기'}
-          </Button>
-        </form>
-        {state.error && (
-          <p role="alert" className="text-sm text-destructive">
-            {state.error}
-          </p>
-        )}
+          <p className="text-sm">{book.reason}</p>
+          <form action={action} className="flex flex-wrap items-end gap-3">
+            <input type="hidden" name="title" value={book.title} />
+            <input type="hidden" name="author" value={book.author} />
+            <input type="hidden" name="publisher" value={book.publisher} />
+            <input type="hidden" name="reason" value={book.reason} />
+            <div className="grid gap-2">
+              <Label htmlFor={inputId}>총 챕터 수</Label>
+              <Input id={inputId} name="total_chapters" type="number" min={1} max={200} required className="w-28" />
+            </div>
+            <Button type="submit" variant="outline" disabled={pending}>
+              {pending ? '정하는 중…' : '이 책으로 정하기'}
+            </Button>
+          </form>
+          {state.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {state.error}
+            </p>
+          )}
+        </div>
       </CardContent>
     </Card>
   )

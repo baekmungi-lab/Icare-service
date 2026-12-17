@@ -3,6 +3,8 @@ export type BookCandidate = {
   author: string;
   publisher: string;
   reason: string;
+  /** Cover thumbnail (https), or null when none was found. */
+  coverUrl?: string | null;
 };
 
 export type ComprehensionCheck = {
