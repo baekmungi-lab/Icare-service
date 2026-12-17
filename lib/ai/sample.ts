@@ -1,13 +1,14 @@
 import type { BookCandidate, ComprehensionCheck } from "@/lib/ai/types";
 
 // Fixed list used only when no ANTHROPIC_API_KEY is configured, so the
-// reading loop can be tried end to end before the key is added.
+// reading loop can be tried end to end before the key is added. Chapter
+// counts here are illustrative (one is null to show the not-found state).
 export const SAMPLE_BOOKS: BookCandidate[] = [
-  { title: "마당을 나온 암탉", author: "황선미", publisher: "사계절", reason: "꿈을 포기하지 않는 잎싹의 이야기로 고학년 필독서로 자주 꼽혀요." },
-  { title: "샬롯의 거미줄", author: "E. B. 화이트", publisher: "시공주니어", reason: "우정과 생명의 소중함을 따뜻하게 그린 세계 명작이에요." },
-  { title: "몽실 언니", author: "권정생", publisher: "창비", reason: "전쟁 시기를 꿋꿋하게 살아가는 아이의 모습을 통해 역사를 느낄 수 있어요." },
-  { title: "갈매기에게 나는 법을 가르쳐 준 고양이", author: "루이스 세풀베다", publisher: "바다출판사", reason: "약속과 배려를 다룬 짧고 재미있는 이야기예요." },
-  { title: "나쁜 어린이 표", author: "황선미", publisher: "이마주", reason: "학교생활 속 공정함을 생각하게 하는 초등학생 이야기예요." },
+  { title: "마당을 나온 암탉", author: "황선미", publisher: "사계절", reason: "꿈을 포기하지 않는 잎싹의 이야기로 고학년 필독서로 자주 꼽혀요.", chapterCount: 10 },
+  { title: "샬롯의 거미줄", author: "E. B. 화이트", publisher: "시공주니어", reason: "우정과 생명의 소중함을 따뜻하게 그린 세계 명작이에요.", chapterCount: 22 },
+  { title: "몽실 언니", author: "권정생", publisher: "창비", reason: "전쟁 시기를 꿋꿋하게 살아가는 아이의 모습을 통해 역사를 느낄 수 있어요.", chapterCount: 12 },
+  { title: "갈매기에게 나는 법을 가르쳐 준 고양이", author: "루이스 세풀베다", publisher: "바다출판사", reason: "약속과 배려를 다룬 짧고 재미있는 이야기예요.", chapterCount: null },
+  { title: "나쁜 어린이 표", author: "황선미", publisher: "이마주", reason: "학교생활 속 공정함을 생각하게 하는 초등학생 이야기예요.", chapterCount: 8 },
 ];
 
 const PASS_THRESHOLD = 60; // non-space characters
