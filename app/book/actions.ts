@@ -3,6 +3,7 @@
 import { refresh } from 'next/cache'
 
 import { recommendBooks } from '@/lib/ai/reading-ai'
+import { findCover } from '@/lib/books/cover'
 import type { AiMode, BookCandidate } from '@/lib/ai/types'
 import { getReadingContext } from '@/lib/reading/context'
 import { friendlyError } from '@/lib/reading/errors'
@@ -21,7 +22,11 @@ export async function getRecommendations(): Promise<RecommendState> {
   if (!ctx) return { books: [], mode: null, error: friendlyError('parent_only') }
   try {
     const { books, mode } = await recommendBooks()
-    return { books, mode, error: null }
+    // Covers are a nice-to-have: a failed lookup just leaves the placeholder.
+    const withCovers = await Promise.all(
+      books.map(async (b) => ({ ...b, coverUrl: await findCover(b.title, b.author) }))
+    )
+    return { books: withCovers, mode, error: null }
   } catch (e) {
     console.error('recommendBooks failed', e)
     return { books: [], mode: null, error: '추천 도서를 가져오지 못했어요. 잠시 뒤 다시 받아 주세요.' }
